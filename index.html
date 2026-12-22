@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>EloPhantom Admin — Вход</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>♞ EloPhantom Admin</h1>
+    <p class="subtitle">Введите пароль для входа</p>
+
+    <input id="password" type="password" placeholder="Пароль админа" />
+    <button onclick="login()">Войти</button>
+    <div id="error" class="created"></div>
+  </div>
+
+  <script>
+    async function login() {
+      const password = document.getElementById('password').value;
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      });
+
+      const data = await res.json();
+
+      if (data.ok) {
+        // Сохраняем пароль в localStorage (для дальнейших запросов)
+        localStorage.setItem('admin_password', password);
+        window.location.href = '/admin.html';
+      } else {
+        const err = document.getElementById('error');
+        err.textContent = '❌ Неверный пароль';
+        err.style.color = '#ff4444';
+      }
+    }
+  </script>
+</body>
+</html>

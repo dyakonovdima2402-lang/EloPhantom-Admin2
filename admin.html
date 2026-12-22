@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>EloPhantom Admin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>♞ EloPhantom Admin</h1>
+    <p class="subtitle">Панель управления ключами</p>
+
+    <div class="preset-row">
+      <button class="preset-btn" onclick="setDays(7)">Неделя (7)</button>
+      <button class="preset-btn" onclick="setDays(30)">Месяц (30)</button>
+      <button class="preset-btn" onclick="setDays(3650)">Навсегда</button>
+    </div>
+
+    <input id="days" type="number" placeholder="Дней" value="30" />
+    <button onclick="createKey()">Создать ключ</button>
+
+    <div id="created" class="created"></div>
+
+    <h2>Список ключей</h2>
+    <button onclick="listKeys()">Обновить список</button>
+    <pre id="list" class="list"></pre>
+  </div>
+
+  <script>
+    const password = localStorage.getItem('admin_password');
+    if (!password) {
+      window.location.href = '/login.html';
+    }
+
+    function setDays(d) {
+      document.getElementById('days').value = d;
+    }
+
+    async function createKey() {
+      const days = parseInt(document.getElementById('days').value);
+
+      const res = await fetch('/api/admin/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password, days })
+      });
+
+      const data = await res.json();
+      const created = document.getElementById('created');
+
+      if (data.key) {
+        created.textContent = `✅ Ключ создан: ${data.key} (на ${data.days} дн.)`;
+        created.style.color = '#00ff88';
+      } else {
+        created.textContent = `❌ ${data.error || 'Ошибка'}`;
+        created.style.color = '#ff4444';
+      }
+    }
+
+    async function listKeys() {
+      const res = await fetch('/api/admin/list', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      });
+
+      const data = await res.json();
+      const list = document.getElementById('list');
+
+      if (Array.isArray(data)) {
+        list.textContent = JSON.stringify(data, null, 2);
+      } else {
+        list.textContent = `❌ ${data.error || 'Ошибка'}`;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>EloPhantom — Личный кабинет</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>♞ EloPhantom</h1>
+    <p class="subtitle">Введите ключ активации</p>
+
+    <input id="key" placeholder="ТВОЙ КЛЮЧ" />
+    <button onclick="checkKey()">Проверить ключ</button>
+
+    <div id="result" class="created"></div>
+
+    <div id="downloadBlock" style="display:none;">
+      <h2>Ваш доступ активен</h2>
+      <p id="daysLeft" class="subtitle"></p>
+      <a id="downloadLink" href="#" class="preset-btn" style="display:block; text-align:center; padding:12px; margin-top:10px; text-decoration:none;">
+        Скачать EloPhantom.zip
+      </a>
+      <p class="subtitle" style="margin-top:14px;">
+        Инструкция: загрузи архив, распакуй, открой chrome://extensions → «Загрузить распакованное» → выбери папку с расширением.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    async function checkKey() {
+      const key = document.getElementById('key').value.trim();
+      const result = document.getElementById('result');
+      const downloadBlock = document.getElementById('downloadBlock');
+
+      if (!key) {
+        result.textContent = '❌ Введите ключ';
+        result.style.color = '#ff4444';
+        downloadBlock.style.display = 'none';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          result.textContent = `❌ ${data.error || 'Ошибка'}`;
+          result.style.color = '#ff4444';
+          downloadBlock.style.display = 'none';
+          return;
+        }
+
+        if (data.ok) {
+          const daysLeft = Math.ceil((data.expires_at - Date.now()) / 86400000);
+          result.textContent = `✅ Ключ активен. Осталось дней: ${daysLeft}`;
+          result.style.color = '#00ff88';
+          document.getElementById('daysLeft').textContent = `Срок действия: ${daysLeft} дн.`;
+          document.getElementById('downloadLink').href = `/api/download?key=${encodeURIComponent(key)}`;
+          downloadBlock.style.display = 'block';
+        }
+      } catch (e) {
+        result.textContent = `❌ Ошибка сервера: ${e.message}`;
+        result.style.color = '#ff4444';
+        downloadBlock.style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>
